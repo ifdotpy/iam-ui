@@ -15,6 +15,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  computed,
   signal,
 } from '@angular/core';
 import { CombinedGraphQLErrors } from '@apollo/client';
@@ -186,6 +187,32 @@ export class MembersPageComponent implements OnInit {
   currentUserId!: string;
   currentUser: Member | undefined;
   currentUserIsOwner = false;
+
+  /**
+   * Whether the role catalog of the entity has an `owner` role. Resources of a
+   * provider can define only custom roles, for example `l1_key_manager`.
+   */
+  entityHasOwnerRole = computed(() =>
+    this.rolesForEntity().some((role) => role.id === 'owner'),
+  );
+
+  /**
+   * Whether the page shows the controls to change and remove members.
+   * With an `owner` role, only owners see them. Without one, nobody can be
+   * an owner, so the controls are shown and the IAM service decides with its
+   * `manage_iam_roles` check when a change is saved.
+   */
+  canManageMembers(): boolean {
+    return this.currentUserIsOwner || !this.entityHasOwnerRole();
+  }
+
+  /**
+   * Whether the remove and leave actions are shown. With an `owner` role, the
+   * last owner must stay, so the actions need a second owner.
+   */
+  showMemberActions(): boolean {
+    return !this.entityHasOwnerRole() || this.ownersCount() > 1;
+  }
 
   constructor(
     private memberService: MemberService,

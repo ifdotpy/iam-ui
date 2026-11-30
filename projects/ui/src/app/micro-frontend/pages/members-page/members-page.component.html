@@ -223,7 +223,7 @@
             width="20rem"
           >
             <fdp-table-cell *fdpCellDef="let member">
-              @if (currentUserIsOwner) {
+              @if (canManageMembers()) {
                 <fd-multi-combobox
                   displayKey="displayName"
                   lookupKey="id"
@@ -258,8 +258,8 @@
               name="actions"
             >
               <fdp-table-cell *fdpCellDef="let member">
-                @if (this.ownersCount() > 1) {
-                  @if (!isCurrentUser(member) && currentUserIsOwner) {
+                @if (showMemberActions()) {
+                  @if (!isCurrentUser(member) && canManageMembers()) {
                     <button
                       fd-button
                       fdType="transparent"

@@ -179,6 +179,45 @@ describe('MembersPageComponent', () => {
     });
   });
 
+  describe('member controls', () => {
+    const customRoles: Role[] = [
+      { id: 'l1_key_manager', displayName: 'L1 Key Manager' } as Role,
+    ];
+    const otherMember: Member = {
+      user: { ...mockUser, userId: 'user-456', email: 'other@example.com' },
+      roles: [customRoles[0]],
+    } as Member;
+
+    it('lets an owner manage members when the entity has an owner role', () => {
+      expect(component.entityHasOwnerRole()).toBe(true);
+      expect(component.currentUserIsOwner).toBe(true);
+      expect(component.canManageMembers()).toBe(true);
+    });
+
+    it('hides the controls from a non-owner when the entity has an owner role', () => {
+      component.currentUserIsOwner = false;
+      expect(component.canManageMembers()).toBe(false);
+    });
+
+    it('needs a second owner for the member actions when the entity has an owner role', () => {
+      component.ownersCount.set(1);
+      expect(component.showMemberActions()).toBe(false);
+      component.ownersCount.set(2);
+      expect(component.showMemberActions()).toBe(true);
+    });
+
+    it('shows the controls when the entity has only custom roles', () => {
+      component.rolesForEntity.set(customRoles);
+      component.currentUserIsOwner = false;
+      component.ownersCount.set(0);
+
+      expect(component.entityHasOwnerRole()).toBe(false);
+      expect(component.canManageMembers()).toBe(true);
+      expect(component.showMemberActions()).toBe(true);
+    });
+
+  });
+
   describe('selectedRoles', () => {
     it('returns roles from rolesForEntity matching member roles', () => {
       const result = component.selectedRoles(mockMember);
